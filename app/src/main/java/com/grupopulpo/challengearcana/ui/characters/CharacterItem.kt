@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.grupopulpo.challengearcana.data.model.Character
-import com.grupopulpo.challengearcana.ui.common.StatusChip
+import com.grupopulpo.challengearcana.ui.common.ChipStatus
 
 @Composable
 fun CharacterItem(
@@ -55,7 +55,7 @@ fun CharacterItem(
             error = ColorPainter(errorColor),
             modifier = Modifier
                 .size(72.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(8.dp))
                 .background(placeholderColor),
         )
         Spacer(Modifier.width(16.dp))
@@ -67,7 +67,7 @@ fun CharacterItem(
             )
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusChip(character.status)
+                ChipStatus(character.status)
                 Text(
                     text = " · ${character.species}",
                     style = MaterialTheme.typography.bodyMedium,

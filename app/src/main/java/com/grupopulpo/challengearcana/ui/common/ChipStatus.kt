@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun StatusChip(
+fun ChipStatus(
     status: String,
     modifier: Modifier = Modifier,
 ) {

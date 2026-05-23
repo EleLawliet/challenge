@@ -1,6 +1,7 @@
 package com.grupopulpo.challengearcana.data.repository
 
 import com.grupopulpo.challengearcana.data.model.Character
+import com.grupopulpo.challengearcana.data.model.CharactersPage
 import com.grupopulpo.challengearcana.data.model.Episode
 import com.grupopulpo.challengearcana.data.remote.RickAndMortyApi
 
@@ -8,8 +9,13 @@ class CharactersRepository(
     private val api: RickAndMortyApi,
 ) {
 
-    suspend fun getCharacters(): List<Character> =
-        api.getCharacters().results
+    suspend fun getCharactersPage(page: Int): CharactersPage {
+        val response = api.getCharacters(page)
+        return CharactersPage(
+            characters = response.results,
+            hasMore = response.info.next != null,
+        )
+    }
 
     suspend fun getCharacterById(id: Int): Character =
         api.getCharacterById(id)

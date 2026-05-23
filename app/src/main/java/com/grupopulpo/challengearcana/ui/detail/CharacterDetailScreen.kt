@@ -47,7 +47,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.grupopulpo.challengearcana.data.model.Character
 import com.grupopulpo.challengearcana.data.model.Episode
-import com.grupopulpo.challengearcana.ui.common.StatusChip
+import com.grupopulpo.challengearcana.ui.common.ChipStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,7 +193,7 @@ private fun HeroHeader(character: Character) {
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusChip(character.status)
+            ChipStatus(character.status)
             Text(
                 text = " · ${character.species}",
                 style = MaterialTheme.typography.bodyMedium,

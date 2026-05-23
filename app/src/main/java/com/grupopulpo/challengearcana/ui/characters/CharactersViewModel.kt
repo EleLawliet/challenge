@@ -20,22 +20,55 @@ class CharactersViewModel(
     private val _uiState = MutableStateFlow<CharactersUiState>(CharactersUiState.Loading)
     val uiState: StateFlow<CharactersUiState> = _uiState.asStateFlow()
 
+    private var currentPage = 0
+
     init {
         loadCharacters()
     }
 
+    /** Initial load and Retry. Resets pagination. */
     fun loadCharacters() {
         viewModelScope.launch {
             _uiState.value = CharactersUiState.Loading
+            currentPage = 0
             try {
-                val characters = repository.getCharacters()
-                _uiState.value = CharactersUiState.Success(characters)
+                val page = repository.getCharactersPage(page = 1)
+                currentPage = 1
+                _uiState.value = CharactersUiState.Success(
+                    characters = page.characters,
+                    canLoadMore = page.hasMore,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _uiState.value = CharactersUiState.Error(
                     e.message ?: "Could not load characters"
                 )
+            }
+        }
+    }
+
+    /** Appends the next page to the current Success list. No-op if already loading or at end. */
+    fun loadNextPage() {
+        val current = _uiState.value as? CharactersUiState.Success ?: return
+        if (current.isLoadingMore || !current.canLoadMore) return
+
+        viewModelScope.launch {
+            _uiState.value = current.copy(isLoadingMore = true)
+            try {
+                val nextPage = repository.getCharactersPage(page = currentPage + 1)
+                currentPage += 1
+                _uiState.value = CharactersUiState.Success(
+                    characters = current.characters + nextPage.characters,
+                    isLoadingMore = false,
+                    canLoadMore = nextPage.hasMore,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Keep the existing list, just stop the spinner.
+                // canLoadMore stays true so the user can retry on scroll.
+                _uiState.value = current.copy(isLoadingMore = false)
             }
         }
     }

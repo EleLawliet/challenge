@@ -5,5 +5,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CharactersResponse(
+    val info: Info,
     val results: List<Character>,
+)
+
+@Serializable
+data class Info(
+    val next: String? = null,
 )

@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,7 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grupopulpo.challengearcana.data.model.Character
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +46,7 @@ fun CharactersScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            CenterAlignedTopAppBar(title = { Text("Rick & Morty") })
+            CenterAlignedTopAppBar(title = { Text("Rick & Morty Challenge - wvera") })
         },
     ) { innerPadding ->
         Box(
@@ -51,7 +58,9 @@ fun CharactersScreen(
                 is CharactersUiState.Loading -> LoadingState()
                 is CharactersUiState.Success -> CharactersList(
                     characters = state.characters,
+                    isLoadingMore = state.isLoadingMore,
                     onCharacterClick = onCharacterClick,
+                    onLoadMore = viewModel::loadNextPage,
                 )
                 is CharactersUiState.Error -> ErrorState(
                     message = state.message,
@@ -75,9 +84,28 @@ private fun LoadingState() {
 @Composable
 private fun CharactersList(
     characters: List<Character>,
+    isLoadingMore: Boolean,
     onCharacterClick: (Int) -> Unit,
+    onLoadMore: () -> Unit,
 ) {
+    val listState = rememberLazyListState()
+
+    // Observe scroll position; trigger when the user is within 3 items of the end.
+    // distinctUntilChanged + filter prevents chain-loading after each appended page.
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val total = info.totalItemsCount
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            total > 0 && lastVisible >= total - 3
+        }
+            .distinctUntilChanged()
+            .filter { it }
+            .collect { onLoadMore() }
+    }
+
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(vertical = 8.dp),
     ) {
         items(
@@ -89,6 +117,18 @@ private fun CharactersList(
                 onClick = { onCharacterClick(character.id) },
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+        }
+        if (isLoadingMore) {
+            item(key = "loading_more_footer") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                }
+            }
         }
     }
 }
