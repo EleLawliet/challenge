@@ -2,10 +2,23 @@ package com.grupopulpo.challengearcana.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Rick & Morty inspired dark palette
+val PortalGreen = Color(0xFF97CE4C)
+val PortalGreenContainer = Color(0xFF1F3B0E)
+val OnPortalGreen = Color(0xFF002000)
+val OnPortalGreenContainer = Color(0xFFB1EB66)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val RickBlue = Color(0xFF8BD4FF)
+val OnRickBlue = Color(0xFF003547)
+
+val SpaceBlack = Color(0xFF0E1A1F)
+val SpaceSurface = Color(0xFF152228)
+val SpaceSurfaceVariant = Color(0xFF263238)
+
+val OnSpaceLight = Color(0xFFE2E3E4)
+val OnSpaceMuted = Color(0xFFB5C0C4)
+
+val ErrorRed = Color(0xFFFFB4AB)
+val OnErrorRed = Color(0xFF690005)
+val ErrorContainerRed = Color(0xFF93000A)
+val OnErrorContainerRed = Color(0xFFFFDAD6)
