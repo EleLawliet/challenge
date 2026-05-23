@@ -181,7 +181,7 @@ private fun HeroHeader(character: Character) {
             error = ColorPainter(errorColor),
             modifier = Modifier
                 .size(180.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(8.dp))
                 .background(placeholderColor),
         )
         Spacer(Modifier.height(16.dp))
