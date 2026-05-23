@@ -30,6 +30,7 @@ import com.grupopulpo.challengearcana.data.model.Character
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharactersScreen(
+    onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharactersViewModel = viewModel(factory = CharactersViewModel.Factory),
 ) {
@@ -48,7 +49,10 @@ fun CharactersScreen(
         ) {
             when (val state = uiState) {
                 is CharactersUiState.Loading -> LoadingState()
-                is CharactersUiState.Success -> CharactersList(state.characters)
+                is CharactersUiState.Success -> CharactersList(
+                    characters = state.characters,
+                    onCharacterClick = onCharacterClick,
+                )
                 is CharactersUiState.Error -> ErrorState(
                     message = state.message,
                     onRetry = viewModel::loadCharacters,
@@ -69,7 +73,10 @@ private fun LoadingState() {
 }
 
 @Composable
-private fun CharactersList(characters: List<Character>) {
+private fun CharactersList(
+    characters: List<Character>,
+    onCharacterClick: (Int) -> Unit,
+) {
     LazyColumn(
         contentPadding = PaddingValues(vertical = 8.dp),
     ) {
@@ -77,8 +84,11 @@ private fun CharactersList(characters: List<Character>) {
             items = characters,
             key = { it.id },
         ) { character ->
-            CharacterItem(character)
-            HorizontalDivider()
+            CharacterItem(
+                character = character,
+                onClick = { onCharacterClick(character.id) },
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
         }
     }
 }
