@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -40,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +48,10 @@ import coil.request.ImageRequest
 import com.grupopulpo.challengearcana.data.model.Character
 import com.grupopulpo.challengearcana.data.model.Episode
 import com.grupopulpo.challengearcana.ui.common.ChipStatus
+import com.grupopulpo.challengearcana.ui.common.sampleCharacter
+import com.grupopulpo.challengearcana.ui.common.sampleEpisode
+import com.grupopulpo.challengearcana.ui.common.sampleEpisodes
+import com.grupopulpo.challengearcana.ui.theme.ChallengeArcanaTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,14 +72,14 @@ fun CharacterDetailScreen(
                 title = {
                     Text(
                         text = (uiState as? CharacterDetailUiState.Success)
-                            ?.character?.name ?: "Character",
+                            ?.character?.name ?: "Personaje",
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Atrás",
                         )
                     }
                 },
@@ -119,7 +123,7 @@ private fun CenterError(message: String, onRetry: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "Something went wrong",
+                text = "Algo salió mal",
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
@@ -130,7 +134,7 @@ private fun CenterError(message: String, onRetry: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onRetry) { Text("Retry") }
+            Button(onClick = onRetry) { Text("Reintentar") }
         }
     }
 }
@@ -149,7 +153,7 @@ private fun DetailContent(character: Character, episodes: List<Episode>) {
         }
         item {
             Spacer(Modifier.height(24.dp))
-            SectionTitle("Episodes (${episodes.size})")
+            SectionTitle("Episodios (${episodes.size})")
         }
         items(items = episodes, key = { it.id }) { episode ->
             EpisodeRow(episode)
@@ -213,17 +217,17 @@ private fun InfoCard(character: Character) {
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            InfoRow("Gender", character.gender)
+            InfoRow("Género", character.gender)
             if (character.type.isNotBlank()) {
                 Spacer(Modifier.height(12.dp))
-                InfoRow("Type", character.type)
+                InfoRow("Tipo", character.type)
             }
             Spacer(Modifier.height(12.dp))
-            InfoRow("Origin", character.origin.name)
+            InfoRow("Origen", character.origin.name)
             Spacer(Modifier.height(12.dp))
-            InfoRow("Last location", character.location.name)
+            InfoRow("Última ubicación", character.location.name)
             Spacer(Modifier.height(12.dp))
-            InfoRow("Created", character.created.substringBefore('T'))
+            InfoRow("Creado", character.created.substringBefore('T'))
         }
     }
 }
@@ -293,3 +297,75 @@ private fun EpisodeRow(episode: Episode) {
         }
     }
 }
+
+// region Previews
+
+@Preview(showBackground = true, name = "Detail — Contenido")
+@Composable
+private fun DetailContentPreview() {
+    ChallengeArcanaTheme {
+        DetailContent(
+            character = sampleCharacter(
+                name = "Rick Sanchez",
+                status = "Alive",
+                type = "Genius",
+            ),
+            episodes = sampleEpisodes(),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Hero header")
+@Composable
+private fun HeroHeaderPreview() {
+    ChallengeArcanaTheme {
+        HeroHeader(
+            character = sampleCharacter(name = "Morty Smith", status = "Alive"),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Info card")
+@Composable
+private fun InfoCardPreview() {
+    ChallengeArcanaTheme {
+        InfoCard(
+            character = sampleCharacter(
+                name = "Birdperson",
+                gender = "Male",
+                type = "Bird-Person",
+                origin = "Bird World",
+                location = "Bird World",
+            ),
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Episode row")
+@Composable
+private fun EpisodeRowPreview() {
+    ChallengeArcanaTheme {
+        EpisodeRow(episode = sampleEpisode())
+    }
+}
+
+@Preview(showBackground = true, name = "Detail — Cargando")
+@Composable
+private fun CenterLoadingPreview() {
+    ChallengeArcanaTheme {
+        CenterLoading()
+    }
+}
+
+@Preview(showBackground = true, name = "Detail — Error")
+@Composable
+private fun CenterErrorPreview() {
+    ChallengeArcanaTheme {
+        CenterError(
+            message = "No hay conexión a internet",
+            onRetry = {},
+        )
+    }
+}
+
+// endregion

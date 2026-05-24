@@ -21,11 +21,14 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.grupopulpo.challengearcana.data.model.Character
 import com.grupopulpo.challengearcana.ui.common.ChipStatus
+import com.grupopulpo.challengearcana.ui.common.sampleCharacter
+import com.grupopulpo.challengearcana.ui.theme.ChallengeArcanaTheme
 
 @Composable
 fun CharacterItem(
@@ -75,5 +78,31 @@ fun CharacterItem(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, name = "Item — Vivo")
+@Composable
+private fun CharacterItemAlivePreview() {
+    ChallengeArcanaTheme {
+        CharacterItem(
+            character = sampleCharacter(name = "Rick Sanchez", status = "Alive"),
+            onClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Item — Muerto")
+@Composable
+private fun CharacterItemDeadPreview() {
+    ChallengeArcanaTheme {
+        CharacterItem(
+            character = sampleCharacter(
+                name = "Birdperson",
+                status = "Dead",
+                species = "Bird-Person",
+            ),
+            onClick = {},
+        )
     }
 }

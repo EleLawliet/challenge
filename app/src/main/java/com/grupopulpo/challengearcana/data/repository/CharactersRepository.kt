@@ -21,9 +21,9 @@ class CharactersRepository(
         api.getCharacterById(id)
 
     /**
-     * Fetches episodes from a list of API URLs (the shape Character.episode has).
-     * The R&M API returns a single object for /episode/{id} and a list for
-     * /episode/{id1},{id2}, so we branch on count.
+     * Obtienes episodios de una lista de URL de API (con la estructura de Character.episode).
+     * La API de R&M devuelve un único objeto para /episode/{id} y una lista para
+     * episode/{id1},{id2}, por lo que la bifurcación se basa en la cantidad.
      */
     suspend fun getEpisodesFromUrls(episodeUrls: List<String>): List<Episode> {
         val ids = episodeUrls.map { it.substringAfterLast("/").toInt() }

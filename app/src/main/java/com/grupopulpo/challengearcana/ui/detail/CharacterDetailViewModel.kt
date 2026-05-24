@@ -37,7 +37,7 @@ class CharacterDetailViewModel(
                 throw e
             } catch (e: Exception) {
                 _uiState.value = CharacterDetailUiState.Error(
-                    e.message ?: "Could not load character details"
+                    e.message ?: "No se pudieron cargar los detalles del personaje"
                 )
             }
         }

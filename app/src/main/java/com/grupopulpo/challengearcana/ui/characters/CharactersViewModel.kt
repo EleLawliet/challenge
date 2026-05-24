@@ -26,7 +26,7 @@ class CharactersViewModel(
         loadCharacters()
     }
 
-    /** Initial load and Retry. Resets pagination. */
+    /** Carga inicial y reintento. Resetea la paginación. */
     fun loadCharacters() {
         viewModelScope.launch {
             _uiState.value = CharactersUiState.Loading
@@ -42,15 +42,15 @@ class CharactersViewModel(
                 throw e
             } catch (e: Exception) {
                 _uiState.value = CharactersUiState.Error(
-                    e.message ?: "Could not load characters"
+                    e.message ?: "No se pudieron cargar los personajes"
                 )
             }
         }
     }
 
     /**
-     * Appends the next page to the current Success list. No-op if already loading,
-     * at the end, or in an error state (use [retryLoadMore] to recover).
+     * Anexa la siguiente página a la lista actual. No hace nada si ya está cargando,
+     * si llegamos al final, o si hay un error (usar [retryLoadMore] para recuperarse).
      */
     fun loadNextPage() {
         val current = _uiState.value as? CharactersUiState.Success ?: return
@@ -69,8 +69,8 @@ class CharactersViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Keep the list, surface the error in a footer so the user can retry
-                // explicitly instead of silently chain-failing on every scroll tick.
+                // Mantenemos la lista y exponemos el error en un footer para que el usuario
+                // reintente a propósito, en vez de fallar en silencio en cada tick del scroll.
                 _uiState.value = current.copy(
                     isLoadingMore = false,
                     loadMoreError = true,
@@ -79,7 +79,7 @@ class CharactersViewModel(
         }
     }
 
-    /** Clears the pagination error and tries the next page again. */
+    /** Limpia el error de paginación y vuelve a intentar la siguiente página. */
     fun retryLoadMore() {
         val current = _uiState.value as? CharactersUiState.Success ?: return
         if (current.isLoadingMore || !current.loadMoreError) return

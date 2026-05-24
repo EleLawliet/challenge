@@ -30,10 +30,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grupopulpo.challengearcana.data.model.Character
+import com.grupopulpo.challengearcana.ui.common.sampleCharacters
+import com.grupopulpo.challengearcana.ui.theme.ChallengeArcanaTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
@@ -49,7 +52,7 @@ fun CharactersScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            CenterAlignedTopAppBar(title = { Text("Rick & Morty Challenge - wvera") })
+            CenterAlignedTopAppBar(title = { Text("Rick & Morty Challenge — wvera") })
         },
     ) { innerPadding ->
         Box(
@@ -97,8 +100,8 @@ private fun CharactersList(
 ) {
     val listState = rememberLazyListState()
 
-    // Observe scroll position; trigger when the user is within 3 items of the end.
-    // distinctUntilChanged + filter prevents chain-loading after each appended page.
+    // Observamos la posición del scroll y disparamos cuando el usuario está a 3 ítems del final.
+    // distinctUntilChanged + filter evitan que se encadenen cargas tras anexar cada página.
     LaunchedEffect(listState) {
         snapshotFlow {
             val info = listState.layoutInfo
@@ -153,12 +156,12 @@ private fun LoadMoreErrorFooter(onRetry: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Couldn't load more",
+            text = "No se pudieron cargar más",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(onClick = onRetry) {
-            Text("Retry")
+            Text("Reintentar")
         }
     }
 }
@@ -176,7 +179,7 @@ private fun ErrorState(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "Something went wrong",
+                text = "Algo salió mal",
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
@@ -188,8 +191,76 @@ private fun ErrorState(
             )
             Spacer(Modifier.height(24.dp))
             Button(onClick = onRetry) {
-                Text("Retry")
+                Text("Reintentar")
             }
         }
     }
 }
+
+// region Previews
+
+@Preview(showBackground = true, name = "Lista — Success")
+@Composable
+private fun CharactersListPreview() {
+    ChallengeArcanaTheme {
+        CharactersList(
+            characters = sampleCharacters(),
+            isLoadingMore = false,
+            loadMoreError = false,
+            onCharacterClick = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Lista — Cargando más")
+@Composable
+private fun CharactersListLoadingMorePreview() {
+    ChallengeArcanaTheme {
+        CharactersList(
+            characters = sampleCharacters().take(3),
+            isLoadingMore = true,
+            loadMoreError = false,
+            onCharacterClick = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Lista — Error al paginar")
+@Composable
+private fun CharactersListLoadMoreErrorPreview() {
+    ChallengeArcanaTheme {
+        CharactersList(
+            characters = sampleCharacters().take(3),
+            isLoadingMore = false,
+            loadMoreError = true,
+            onCharacterClick = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Estado de error")
+@Composable
+private fun ErrorStatePreview() {
+    ChallengeArcanaTheme {
+        ErrorState(
+            message = "No hay conexión a internet",
+            onRetry = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Estado de carga")
+@Composable
+private fun LoadingStatePreview() {
+    ChallengeArcanaTheme {
+        LoadingState()
+    }
+}
+
+// endregion

@@ -2,7 +2,7 @@ package com.grupopulpo.challengearcana.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Rick & Morty inspired dark palette
+// Paleta dark inspirada en Rick & Morty colometria sugerida por Stitch IA.
 val PortalGreen = Color(0xFF97CE4C)
 val PortalGreenContainer = Color(0xFF1F3B0E)
 val OnPortalGreen = Color(0xFF002000)
