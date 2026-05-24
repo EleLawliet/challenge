@@ -1,8 +1,10 @@
 package com.grupopulpo.challengearcana.ui.characters
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,8 +62,10 @@ fun CharactersScreen(
                 is CharactersUiState.Success -> CharactersList(
                     characters = state.characters,
                     isLoadingMore = state.isLoadingMore,
+                    loadMoreError = state.loadMoreError,
                     onCharacterClick = onCharacterClick,
                     onLoadMore = viewModel::loadNextPage,
+                    onRetryLoadMore = viewModel::retryLoadMore,
                 )
                 is CharactersUiState.Error -> ErrorState(
                     message = state.message,
@@ -85,8 +90,10 @@ private fun LoadingState() {
 private fun CharactersList(
     characters: List<Character>,
     isLoadingMore: Boolean,
+    loadMoreError: Boolean,
     onCharacterClick: (Int) -> Unit,
     onLoadMore: () -> Unit,
+    onRetryLoadMore: () -> Unit,
 ) {
     val listState = rememberLazyListState()
 
@@ -118,8 +125,11 @@ private fun CharactersList(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
         }
-        if (isLoadingMore) {
-            item(key = "loading_more_footer") {
+        when {
+            loadMoreError -> item(key = "load_more_error_footer") {
+                LoadMoreErrorFooter(onRetry = onRetryLoadMore)
+            }
+            isLoadingMore -> item(key = "loading_more_footer") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -129,6 +139,26 @@ private fun CharactersList(
                     CircularProgressIndicator(modifier = Modifier.size(28.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LoadMoreErrorFooter(onRetry: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = "Couldn't load more",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onRetry) {
+            Text("Retry")
         }
     }
 }

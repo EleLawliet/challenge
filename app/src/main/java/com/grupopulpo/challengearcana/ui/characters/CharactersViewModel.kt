@@ -48,13 +48,16 @@ class CharactersViewModel(
         }
     }
 
-    /** Appends the next page to the current Success list. No-op if already loading or at end. */
+    /**
+     * Appends the next page to the current Success list. No-op if already loading,
+     * at the end, or in an error state (use [retryLoadMore] to recover).
+     */
     fun loadNextPage() {
         val current = _uiState.value as? CharactersUiState.Success ?: return
-        if (current.isLoadingMore || !current.canLoadMore) return
+        if (current.isLoadingMore || !current.canLoadMore || current.loadMoreError) return
 
         viewModelScope.launch {
-            _uiState.value = current.copy(isLoadingMore = true)
+            _uiState.value = current.copy(isLoadingMore = true, loadMoreError = false)
             try {
                 val nextPage = repository.getCharactersPage(page = currentPage + 1)
                 currentPage += 1
@@ -66,11 +69,22 @@ class CharactersViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Keep the existing list, just stop the spinner.
-                // canLoadMore stays true so the user can retry on scroll.
-                _uiState.value = current.copy(isLoadingMore = false)
+                // Keep the list, surface the error in a footer so the user can retry
+                // explicitly instead of silently chain-failing on every scroll tick.
+                _uiState.value = current.copy(
+                    isLoadingMore = false,
+                    loadMoreError = true,
+                )
             }
         }
+    }
+
+    /** Clears the pagination error and tries the next page again. */
+    fun retryLoadMore() {
+        val current = _uiState.value as? CharactersUiState.Success ?: return
+        if (current.isLoadingMore || !current.loadMoreError) return
+        _uiState.value = current.copy(loadMoreError = false)
+        loadNextPage()
     }
 
     companion object {
